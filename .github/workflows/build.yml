@@ -1,0 +1,30 @@
+name: Build NDS ROM
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup devkitPro
+        run: |
+          wget https://apt.devkitpro.org/install-devkitpro-pacman
+          chmod +x install-devkitpro-pacman
+          sudo ./install-devkitpro-pacman
+          sudo dkp-pacman -Syu --noconfirm
+          sudo dkp-pacman -S --noconfirm nds-dev
+          
+      - name: Build ROM
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          export LIBNDS=$DEVKITPRO/libnds
+          export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
+          make
+          
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: NDS-Rom
+          path: nds-flight.nds
