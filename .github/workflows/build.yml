@@ -7,13 +7,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
-      - name: Setup devkitPro
+      - name: Setup devkitPro (via GitHub Archive)
         run: |
-          wget https://apt.devkitpro.org/install-devkitpro-pacman
-          chmod +x install-devkitpro-pacman
-          sudo ./install-devkitpro-pacman
-          sudo dkp-pacman -Syu --noconfirm
-          sudo dkp-pacman -S --noconfirm nds-dev
+          # Скачиваем готовый тулчейн с GitHub (без блокировок)
+          wget https://github.com/devkitPro/pacman/releases/download/v1.0.2/devkitpro-pacman-1.0.2.tar.gz
+          tar -xvf devkitpro-pacman-1.0.2.tar.gz
+          sudo ln -s $(pwd)/devkitpro-pacman-1.0.2/pacman /usr/bin/pacman || true
+          
+          # Обновляем базы и ставим NDS SDK
+          sudo pacman -Sy --noconfirm
+          sudo pacman -S --noconfirm nds-dev
           
       - name: Build ROM
         run: |
