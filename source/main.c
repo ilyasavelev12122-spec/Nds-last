@@ -1,3 +1,4 @@
+#define ARM9 1
 #include <nds.h>
 #include <stdio.h>
 
@@ -5,22 +6,22 @@ PrintConsole topConsole;
 PrintConsole bottomConsole;
 
 int main(void) {
-    // Инициализация верхнего экрана (0)
+    // Инициализация верхнего экрана
     consoleInit(&topConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 0, 2, true, true);
-    // Инициализация нижнего экрана (1)
+    // Инициализация нижнего экрана
     consoleInit(&bottomConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 1, 2, false, true);
 
     touchPosition touch;
     int score = 0;
     int currentPassenger = 0;
     int maxPassengers = 5;
-    int gameState = 0; // 0 - Обслуживание, 1 - Взлет
+    int gameState = 0; 
 
     while (1) {
         scanKeys();
         touchRead(&touch);
 
-        // --- ВЕРХНИЙ ЭКРАН (Салон) ---
+        // ВЕРХНИЙ ЭКРАН
         consoleSelect(&topConsole);
         consoleClear();
         
@@ -36,7 +37,7 @@ int main(void) {
             printf("Ready for takeoff!\n");
         }
 
-        // --- НИЖНИЙ ЭКРАН (Панель управления) ---
+        // НИЖНИЙ ЭКРАН
         consoleSelect(&bottomConsole);
         consoleClear();
 
@@ -44,14 +45,10 @@ int main(void) {
             if (currentPassenger < maxPassengers) {
                 printf("=== CONTROL PANEL ===\n");
                 printf("Tap to serve passenger\n\n");
-                printf("1. [ BAG ]\n");
-                printf("2. [ FOOD ]\n");
-                printf("3. [ DRINK ]\n");
-                printf("4. [ BELT ]\n");
-                printf("5. [ NEXT ]\n");
+                printf("[ BAG ] [ FOOD ] [ DRINK ]\n");
+                printf("[ BELT ] [ NEXT ]\n");
 
                 if (keysDown() & KEY_TOUCH) {
-                    // Если нажали в зону кнопок
                     if (touch.px > 20 && touch.px < 200 && touch.py > 40 && touch.py < 180) {
                         score += 50;
                         currentPassenger++;
@@ -74,13 +71,6 @@ int main(void) {
                 score = 0;
                 currentPassenger = 0;
             }
-        }
-
-        // --- ВЗЛЕТ (Если нажали A) ---
-        if (gameState == 1) {
-            consoleSelect(&topConsole);
-            consoleClear();
-            printf("\n\n\n   TAKING OFF...\n\n\n");
         }
 
         swiWaitForVBlank();
