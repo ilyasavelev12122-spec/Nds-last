@@ -4,26 +4,20 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
       
-      - name: Setup devkitPro (via GitHub Archive)
-        run: |
-          # Скачиваем готовый тулчейн с GitHub (без блокировок)
-          wget https://github.com/devkitPro/pacman/releases/download/v1.0.2/devkitpro-pacman-1.0.2.tar.gz
-          tar -xvf devkitpro-pacman-1.0.2.tar.gz
-          sudo ln -s $(pwd)/devkitpro-pacman-1.0.2/pacman /usr/bin/pacman || true
-          
-          # Обновляем базы и ставим NDS SDK
-          sudo pacman -Sy --noconfirm
-          sudo pacman -S --noconfirm nds-dev
-          
       - name: Build ROM
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=$DEVKITPRO/devkitARM
           export LIBNDS=$DEVKITPRO/libnds
           export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
+          
+          # Принудительно откатываем libnds до старой версии, чтобы не было ошибки calico.h
+          sudo dkp-pacman -U --noconfirm https://github.com/devkitPro/pacman/releases/download/v1.0.2/devkitpro-pacman-1.0.2.tar.gz || true
+          
           make
           
       - name: Upload ROM
